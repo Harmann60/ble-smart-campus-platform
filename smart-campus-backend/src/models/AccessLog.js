@@ -13,7 +13,7 @@ const AccessLog = sequelize.define('AccessLog', {
     },
     // 🔍 NEW: Scan Type
     scan_type: {
-        type: DataTypes.ENUM('ATTENDANCE', 'PAYMENT', 'LIBRARY'),
+        type: DataTypes.ENUM('ATTENDANCE', 'PAYMENT', 'LIBRARY', 'CANTEEN_PAYMENT'),
         defaultValue: 'ATTENDANCE'
     },
     // 💸 NEW: Amount (for payments)

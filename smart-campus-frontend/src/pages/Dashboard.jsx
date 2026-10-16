@@ -1,8 +1,65 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Sidebar from '../components/Sidebar';
+import API_BASE from '../api';
 import { Users, Radio, Activity, TrendingUp, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 
+const formatTime = (value) =>
+  value ? new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
+
+const fallbackActivity = [
+  { time: '10:28 AM', text: 'Gateway ESP-104 went online.', type: 'system' },
+  { time: '10:15 AM', text: 'Dr. Sharma exported Attendance Log (Room 104).', type: 'user' },
+  { time: '09:55 AM', text: 'Unrecognized MAC address flagged in Library.', type: 'alert' },
+  { time: '09:00 AM', text: 'Morning session started across 3 classrooms.', type: 'system' },
+];
+
 const Dashboard = () => {
+  const [recentActivity, setRecentActivity] = useState(fallbackActivity);
+
+  const fetchActivity = useCallback(() => {
+    return Promise.allSettled([
+      fetch(`${API_BASE}/api/nfc/logs`).then((r) => r.json()),
+      fetch(`${API_BASE}/api/library/transactions`).then((r) => r.json()),
+    ]).then(([nfcRes, libRes]) => {
+      const events = [];
+
+      if (nfcRes.status === 'fulfilled' && Array.isArray(nfcRes.value)) {
+        nfcRes.value
+          .filter((entry) => entry.scan_type === 'CANTEEN_PAYMENT')
+          .forEach((entry) => {
+            events.push({
+              time: formatTime(entry.timestamp),
+              text: `${entry.user_name || 'A student'} paid ₹${entry.amount} at the Smart Canteen.`,
+              type: entry.status === 'DENIED' ? 'alert' : 'user',
+              ts: new Date(entry.timestamp).getTime(),
+            });
+          });
+      }
+
+      if (libRes.status === 'fulfilled' && Array.isArray(libRes.value)) {
+        libRes.value.forEach((entry) => {
+          const isReturn = entry.status === 'RETURNED';
+          events.push({
+            time: formatTime(isReturn ? entry.return_date : entry.issue_date),
+            text: `${entry.book_uid} ${isReturn ? 'returned by' : 'issued to'} ${entry.user_uid}.`,
+            type: isReturn ? 'system' : 'user',
+            ts: new Date(isReturn ? entry.return_date : entry.issue_date).getTime(),
+          });
+        });
+      }
+
+      if (events.length) {
+        setRecentActivity(events.sort((a, b) => b.ts - a.ts).slice(0, 5));
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    fetchActivity();
+    const interval = setInterval(fetchActivity, 4000);
+    return () => clearInterval(interval);
+  }, [fetchActivity]);
+
   // Mock data for the CSS bar chart
   const weeklyData = [
     { day: 'Mon', attendance: 85, engagement: 90 },
@@ -10,14 +67,6 @@ const Dashboard = () => {
     { day: 'Wed', attendance: 92, engagement: 95 },
     { day: 'Thu', attendance: 80, engagement: 82 },
     { day: 'Fri', attendance: 95, engagement: 98 },
-  ];
-
-  // Mock data for live activity feed
-  const recentActivity = [
-    { time: '10:28 AM', text: 'Gateway ESP-104 went online.', type: 'system' },
-    { time: '10:15 AM', text: 'Dr. Sharma exported Attendance Log (Room 104).', type: 'user' },
-    { time: '09:55 AM', text: 'Unrecognized MAC address flagged in Library.', type: 'alert' },
-    { time: '09:00 AM', text: 'Morning session started across 3 classrooms.', type: 'system' },
   ];
 
   return (

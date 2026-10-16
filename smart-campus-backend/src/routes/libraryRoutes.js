@@ -76,4 +76,26 @@ router.post('/clear-fine/:id', async (req, res) => {
     }
 });
 
+// 4. SEED DEMO BOOKS (for demos / simulator)
+router.post('/seed-demo-data', async (req, res) => {
+    try {
+        const books = [
+            { book_uid: 'BOOK-1001', title: 'Introduction to Algorithms', author: 'Cormen' },
+            { book_uid: 'BOOK-1002', title: 'Operating System Concepts', author: 'Silberschatz' },
+            { book_uid: 'BOOK-1003', title: 'Computer Networking', author: 'Kurose' },
+            { book_uid: 'BOOK-1004', title: 'Database System Concepts', author: 'Silberschatz' },
+            { book_uid: 'BOOK-1005', title: 'Artificial Intelligence', author: 'Russell' },
+            { book_uid: 'BOOK-1006', title: 'Clean Code', author: 'Martin' }
+        ];
+
+        for (const book of books) {
+            await Book.upsert(book);
+        }
+
+        res.json({ message: `Seeded ${books.length} demo books`, count: books.length });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;

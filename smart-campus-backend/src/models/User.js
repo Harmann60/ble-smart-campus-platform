@@ -44,6 +44,14 @@ const User = sequelize.define('User', {
         unique: true,
         allowNull: true
     },
+    rfid_uid: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    wallet_balance: {
+        type: DataTypes.FLOAT,
+        defaultValue: 0
+    },
     engagement_score: {
         type: DataTypes.INTEGER,
         defaultValue: 100

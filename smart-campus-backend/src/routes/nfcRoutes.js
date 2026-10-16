@@ -13,4 +13,7 @@ router.post('/topup', nfcController.topUpWallet);
 router.get('/logs', nfcController.getLogs);
 router.post('/identify', nfcController.identifyUser);
 
+// 4. Assign demo RFID cards to seeded students (for demos / simulator)
+router.post('/seed-cards', nfcController.seedCards);
+
 module.exports = router;

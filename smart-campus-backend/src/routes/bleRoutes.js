@@ -134,7 +134,8 @@ router.get('/seed-demo-data', async (req, res) => {
             password: pass,
             role: "student",
             class_name: "CSE A-1",
-            engagement_score: 88
+            engagement_score: 88,
+            rfid_uid: "RF-0001"
         });
 
         await User.upsert({
@@ -145,7 +146,8 @@ router.get('/seed-demo-data', async (req, res) => {
             password: pass,
             role: "student",
             class_name: "CSE A-1",
-            engagement_score: 92
+            engagement_score: 92,
+            rfid_uid: "RF-0002"
         });
 
         await User.upsert({
@@ -156,7 +158,8 @@ router.get('/seed-demo-data', async (req, res) => {
             password: pass,
             role: "student",
             class_name: "CSE A-1",
-            engagement_score: 95
+            engagement_score: 95,
+            rfid_uid: "RF-0003"
         });
 
         res.send("✅ Database seeded! Login with admin@identa.com / password123");
