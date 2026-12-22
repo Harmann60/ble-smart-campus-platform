@@ -1,137 +1,126 @@
-import { useState } from "react";
-import axios from "axios";
-import API_BASE from "../api";
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Radio, History } from 'lucide-react'
+import axios from 'axios'
+import API_BASE from '../api'
 
-const subjectsByBatch = {
-  "2024-28": ["DSA", "DBMS", "OS"],
-  "2023-27": ["CN", "TOC", "AI"]
-};
-
-const divisions = [
-  "CSE A-1", "CSE A-2", "CSE A-3",
-  "CSE B-1", "CSE B-2", "CSE B-3"
-];
+const subjects = { '2024-28': ['DSA', 'DBMS', 'OS'], '2023-27': ['CN', 'TOC', 'AI'] }
+const divisions = ['CSE A-1', 'CSE A-2', 'CSE A-3', 'CSE B-1', 'CSE B-2', 'CSE B-3']
 
 export default function CreateSession({ onSessionStart }) {
+  const [batch, setBatch] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
 
-  const [batch, setBatch] = useState("");
-  const [subject, setSubject] = useState("");
-  const [division, setDivision] = useState("");
-  const [roomNo, setRoomNo] = useState("");
-  const [minTime, setMinTime] = useState(45);
-
-  const handleStart = async () => {
-    const now = new Date();
-
-    const res = await axios.post(`${API_BASE}/api/session/start`, {
-      subject,
-      batch,
-      division,
-      room_no: roomNo,
-      start_time: now,
-      end_time: now, // optional
-      min_attendance_minutes: minTime
-    });
-
-    onSessionStart(res.data);
-  };
-
+  async function start(event) {
+    event.preventDefault()
+    const form = Object.fromEntries(new FormData(event.currentTarget))
+    const start = new Date()
+    const [hours, minutes] = form.start_time.split(':')
+    start.setHours(Number(hours), Number(minutes), 0, 0)
+    setBusy(true)
+    setError(false)
+    try {
+      const { data } = await axios.post(
+        API_BASE + '/api/session/start',
+        {
+          ...form,
+          start_time: start,
+          end_time: start,
+          min_attendance_minutes: Number(form.min_attendance_minutes),
+        },
+        { timeout: 15000 },
+      )
+      onSessionStart(data)
+    } catch {
+      setBusy(false)
+      setError(true)
+    }
+  }
   return (
-    <div className="bg-campus-card p-8 rounded-2xl shadow border max-w-3xl">
-
-      <h2 className="text-2xl font-bold mb-6">Start Class Session</h2>
-
-      <div className="grid grid-cols-2 gap-6">
-
-        {/* BATCH */}
+    <div className="max-w-4xl mx-auto space-y-6">
+      <header data-enter className="row-between">
+        <h1>New class session</h1>
+        <Link className="btn" to="/attendance-logs">
+          <History size={16} />
+          View logs
+        </Link>
+      </header>
+      <form className="card space-y-6" onSubmit={start} data-enter>
         <div>
-          <label className="text-sm text-campus-secondary">Batch</label>
-          <select
-            className="w-full p-3 rounded-lg bg-campus-bg border"
-            onChange={(e) => {
-              setBatch(e.target.value);
-              setSubject("");
-            }}
-          >
-            <option value="">Select Batch</option>
-            <option value="2024-28">2024-28</option>
-            <option value="2023-27">2023-27</option>
-          </select>
+          <h2>Class details</h2>
+          <p>Starting a session replaces any active class on campus.</p>
         </div>
-
-        {/* SUBJECT */}
-        <div>
-          <label className="text-sm text-campus-secondary">Subject</label>
-          <select
-            className="w-full p-3 rounded-lg bg-campus-bg border"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            disabled={!batch}
-          >
-            <option value="">Select Subject</option>
-            {batch &&
-              subjectsByBatch[batch].map((sub) => (
-                <option key={sub}>{sub}</option>
+        <div className="form-grid grid sm:grid-cols-2 gap-5">
+          <label>
+            Batch
+            <select
+              className="field"
+              name="batch"
+              required
+              value={batch}
+              onChange={(e) => setBatch(e.target.value)}
+            >
+              <option value="">Select batch</option>
+              {Object.keys(subjects).map((b) => (
+                <option key={b}>{b}</option>
               ))}
-          </select>
+            </select>
+          </label>
+          <label>
+            Subject
+            <select key={batch} className="field" name="subject" required disabled={!batch}>
+              <option value="">Select subject</option>
+              {subjects[batch]?.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Division
+            <select className="field" name="division" required>
+              <option value="">Select division</option>
+              {divisions.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Room number (optional)
+            <input name="room_no" className="field" placeholder="e.g. 104" />
+          </label>
+          <label>
+            Start time today
+            <input
+              className="field"
+              required
+              name="start_time"
+              type="time"
+              defaultValue={new Date().toTimeString().slice(0, 5)}
+            />
+          </label>
+          <label>
+            Minimum attendance (minutes)
+            <input
+              className="field"
+              name="min_attendance_minutes"
+              type="number"
+              min="1"
+              required
+              defaultValue="45"
+            />
+          </label>
         </div>
-
-        {/* DIVISION */}
-        <div>
-          <label className="text-sm text-campus-secondary">Division</label>
-          <select
-            className="w-full p-3 rounded-lg bg-campus-bg border"
-            onChange={(e) => setDivision(e.target.value)}
-          >
-            <option value="">Select Division</option>
-            {divisions.map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* START TIME */}
-        <div>
-          <label className="text-sm text-campus-secondary">Start Time</label>
-          <input
-            type="time"
-            className="w-full p-3 rounded-lg bg-campus-bg border"
-            defaultValue={new Date().toTimeString().slice(0,5)}
-          />
-        </div>
-
-        {/* ROOM NO */}
-        <div>
-          <label className="text-sm text-campus-secondary">Room No</label>
-          <input
-            type="text"
-            value={roomNo}
-            onChange={(e) => setRoomNo(e.target.value)}
-            placeholder="e.g. 104"
-            className="w-full p-3 rounded-lg bg-campus-bg border"
-          />
-        </div>
-
-        {/* MIN ATTENDANCE */}
-        <div>
-          <label className="text-sm text-campus-secondary">Min Attendance (min)</label>
-          <input
-            type="number"
-            value={minTime}
-            onChange={(e) => setMinTime(e.target.value)}
-            className="w-full p-3 rounded-lg bg-campus-bg border"
-          />
-        </div>
-
-      </div>
-
-      {/* BUTTON */}
-      <button
-        onClick={handleStart}
-        className="mt-8 w-full bg-campus-primary text-white py-3 rounded-xl font-bold hover:scale-105 transition"
-      >
-        🚀 Start Session
-      </button>
+        {error && (
+          <p role="alert">
+            Couldn’t start this session. Check the campus server connection and try again.
+          </p>
+        )}
+        <button className="btn primary ml-auto" disabled={busy}>
+          <Radio size={18} />
+          {busy ? 'Starting…' : 'Start session'}
+        </button>
+      </form>
     </div>
-  );
+  )
 }
