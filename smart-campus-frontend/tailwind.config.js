@@ -17,7 +17,7 @@ export default {
         'campus-primary': 'var(--accent)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Manrope Variable', 'sans-serif'],
       }
     },
   },

@@ -1,16 +1,30 @@
-# React + Vite
+# Identa frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Use Node 20.19+ or 22.12+ and run these commands in `smart-campus-frontend`.
 
-Currently, two official plugins are available:
+```sh
+npm ci
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The dashboard opens at `/dashboard`. Set `VITE_API_URL` to the Express server origin if it differs from `http://localhost:5000`. To run the server locally, install its dependencies and run `npm start` in `../smart-campus-backend`. Use test data only. The current backend has a demonstration login and does not authenticate users.
 
-## React Compiler
+## Dashboard data
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- When all four feeds fail on first load, **Demo data** identifies the sample dashboard. Empty responses from a connected server stay empty. A refresh failure preserves the last successful values and displays a warning.
+- Students tracked counts distinct students in saved rosters over seven local calendar days. Attendance divides present records by all roster entries. Late records are separate from present records. Days without records appear as gaps.
+- The chart compares consecutive 7, 14 or 30 day periods. Focus a point or hover over it to compare values.
+- Library loans count issued books. BLE detections cover the server's one-hour radar window. The canteen page summarizes payments within the latest 50 NFC scans.
+- Library occupancy and quiz results are demo features. Library transactions come from the API.
 
-## Expanding the ESLint configuration
+## Navigation and motion
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Press Ctrl or Command + K to find a page. Use the account menu to choose a theme or sign out. GSAP animates page entries and chart transitions. Lenis shares its animation clock and leaves touch scrolling and dialog content native. Reduced motion disables both.
+
+## Checks
+
+```sh
+node --test
+npm run lint
+npm run build
+```
