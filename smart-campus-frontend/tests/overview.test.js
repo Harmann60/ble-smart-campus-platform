@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { attendanceSeries, activityFeed, summary } from '../src/overview.js'
+import { attendanceSeries, activityFeed, attendanceSummary, activeLoans } from '../src/overview.js'
 
 const now = new Date(2026, 5, 10, 12)
 const session = (day, totalStudents, totalPresent) => ({
@@ -17,11 +17,15 @@ test('attendance weights by roster size, preserving zeroes and gaps', () => {
 
 test('weekly totals deduplicate students and exclude older sessions', () => {
   const logs = [session(3, 20, 5), session(4, 4, 4), session(10, 4, 2)]
-  const stats = summary(logs, [], null, now)
-  assert.equal(stats[0][0], '4')
-  assert.equal(stats[1][0], '75.0%')
-  assert.equal(stats[2][0], 0)
-  assert.equal(stats[3][0], undefined)
+  assert.deepEqual(attendanceSummary(logs, now, 7), { students: 4, average: 75 })
+  assert.deepEqual(attendanceSummary(logs, now, 14), { students: 20, average: (100 * 11) / 28 })
+  assert.deepEqual(attendanceSummary([], now, 7), { students: 0, average: null })
+})
+
+test('missing library data stays distinct from an empty collection', () => {
+  assert.equal(activeLoans(null), undefined)
+  assert.deepEqual(activeLoans([]), [])
+  assert.deepEqual(activeLoans([{ status: 'RETURNED' }, { status: 'ISSUED' }]), [{ status: 'ISSUED' }])
 })
 
 test('activity orders returns, payments and class starts by time', () => {

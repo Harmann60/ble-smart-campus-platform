@@ -50,12 +50,6 @@
 [data-theme='london'] .campus-art {
   filter: brightness(0.72);
 }
-.snapshot {
-  margin: 26px 0 16px;
-}
-.snapshot h2 {
-  font-size: 20px;
-}
 .status {
   font-size: 12px;
   font-weight: 650;
@@ -74,13 +68,9 @@
   background: var(--teal);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 13%, transparent);
 }
-.metrics,
 .details-grid {
   display: grid;
   gap: var(--space);
-}
-.metrics {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .violet {
   --ink: var(--accent);
@@ -94,45 +84,63 @@
 .orange {
   --ink: var(--orange);
 }
-.card.metric {
-  position: relative;
-  padding: 19px 20px;
-}
+
 .tile {
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 11%, var(--bg-card));
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--bg-card));
+  border-radius: 10px;
   flex-shrink: 0;
 }
-.metric-title {
-  gap: 11px;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--text-main), var(--text-muted) 55%);
+.service-column {
+  display: grid;
+  align-content: start;
+  gap: var(--space);
+  min-width: 0;
 }
-.metric strong {
-  display: block;
-  font-size: 32px;
-  line-height: 1.25;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  margin: 12px 0 3px;
+.offline,
+.feed-notice {
+  margin-top: var(--space);
 }
-.metric small {
-  font-weight: 550;
+.service-list {
+  margin-top: 10px;
 }
-.spark {
-  position: absolute;
-  right: 8%;
-  bottom: 18%;
-  width: 35%;
-  height: 27%;
-  color: var(--ink);
-  overflow: visible;
+.service-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 13px;
+}
+.service-list small {
+  margin-left: auto;
+  text-align: right;
+}
+.service-list a:hover {
+  color: var(--accent);
+}
+.service-list a + a {
+  border-top: 1px solid var(--border-color);
+}
+.service-list a:last-child {
+  padding-bottom: 0;
+}
+.attendance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 8px;
+  align-items: baseline;
+  color: var(--text-muted);
+}
+.attendance-summary strong {
+  color: var(--text-main);
+  font-size: 36px;
+  letter-spacing: -0.055em;
 }
 .details-grid {
-  grid-template-columns: minmax(0, 1.68fr) minmax(330px, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
   margin-top: var(--space);
 }
 .events {
@@ -237,6 +245,15 @@
   transform: translateX(-50%);
   outline-offset: -2px;
 }
+.point .stem {
+  width: min(12px, 60%);
+  border-radius: 6px 6px 0 0;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-card));
+}
 .point i,
 .point span {
   position: absolute;
@@ -279,21 +296,6 @@
   .dashboard {
     --space: 14px;
   }
-  .card.metric {
-    padding: 16px;
-  }
-  .metric-title {
-    gap: 7px;
-    font-size: 13px;
-  }
-  .spark {
-    width: 30%;
-    right: 7%;
-    height: 22%;
-  }
-  .metric strong {
-    font-size: 29px;
-  }
   .details-grid {
     grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
   }
@@ -302,37 +304,13 @@
   }
 }
 @media (max-width: 1140px) {
-  .metric-title {
-    font-size: 12px;
-    min-height: 36px;
-  }
-  .card.metric {
-    padding-inline: 13px;
-  }
-  .metric .tile {
-    width: 30px;
-    height: 30px;
-  }
-  .metric .tile svg {
-    width: 16px;
-  }
   .hero h1 {
     font-size: 32px;
   }
 }
 @media (max-width: 815px) {
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .details-grid {
     grid-template-columns: 100%;
-  }
-  .metric-title {
-    font-size: 14px;
-  }
-  .spark {
-    width: 36%;
-    height: 28%;
   }
   .campus-art {
     width: 76%;
@@ -366,36 +344,8 @@
   .date-line {
     font-size: 12px;
   }
-  .snapshot {
-    margin: 22px 0 14px;
-  }
-  .snapshot h2 {
-    font-size: 17px;
-  }
-  .card.metric {
-    padding: 14px;
-  }
-  .metric-title {
-    font-size: 12px;
-    gap: 6px;
-  }
-  .metric .tile {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-  }
-  .metric strong {
-    font-size: 25px;
-    margin: 11px 0 1px;
-  }
-  .metric small,
   .status {
     font-size: 11px;
-  }
-  .spark {
-    width: 29%;
-    height: 21%;
-    bottom: 17px;
   }
   .plot {
     margin: 30px 9px 32px 35px;
@@ -417,23 +367,6 @@
   }
 }
 @media (max-width: 390px) {
-  .card.metric {
-    padding: 11px;
-  }
-  .metric-title {
-    font-size: 11px;
-  }
-  .metric .tile {
-    width: 22px;
-    height: 22px;
-  }
-  .metric strong {
-    font-size: 22px;
-  }
-  .spark {
-    height: 18%;
-    bottom: 12px;
-  }
   .hero-copy {
     padding-inline: 14px;
   }

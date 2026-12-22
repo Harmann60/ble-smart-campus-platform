@@ -11,11 +11,11 @@ The dashboard opens at `/dashboard`. Set `VITE_API_URL` to the Express server or
 
 ## Dashboard data
 
-- When all four feeds fail on first load, **Demo data** identifies the sample dashboard. Empty responses from a connected server stay empty. A refresh failure preserves the last successful values and displays a warning.
-- Students tracked counts distinct students in saved rosters over seven local calendar days. Attendance divides present records by all roster entries. Late records are separate from present records. Days without records appear as gaps.
+- When all four feeds fail on first load, the dashboard offers a retry and links to services. No records are fabricated. A refresh failure preserves the last successful values and displays a warning.
+- The student count includes distinct students in saved rosters for the selected period. Attendance divides present records by all roster entries. Late records are separate from present records. Days without records appear as gaps.
 - The chart compares consecutive 7, 14 or 30 day periods. Focus a point or hover over it to compare values.
 - Library loans count issued books. BLE detections cover the server's one-hour radar window. The canteen page summarizes payments within the latest 50 NFC scans.
-- Library occupancy and quiz results are demo features. Library transactions come from the API.
+- The library lists current loans and due dates from transactions. The quiz API still returns demo results.
 
 ## Navigation and motion
 

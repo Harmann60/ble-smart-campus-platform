@@ -28,11 +28,11 @@ const groups = {
   Workspace: [
     ['/dashboard', 'Dashboard', LayoutGrid],
     ['/attendance', 'Attendance', CalendarCheck],
-    ['/quiz', 'Live quiz', Trophy],
+    ['/quiz', 'Quiz results', Trophy],
   ],
   'Campus services': [
-    ['/library', 'Smart library', BookOpen],
-    ['/canteen', 'Smart canteen', Coffee],
+    ['/library', 'Library', BookOpen],
+    ['/canteen', 'Canteen', Coffee],
   ],
   Records: [
     ['/attendance-logs', 'Attendance logs', FileText],

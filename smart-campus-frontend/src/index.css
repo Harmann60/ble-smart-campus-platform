@@ -10,8 +10,8 @@
   --text-main: #191b31;
   --text-muted: #687086;
   --border-color: #e4e6ef;
-  --accent: #694be7;
-  --button: #6445df;
+  --accent: #3c5485;
+  --button: #1d293e;
   --teal: #10a88b;
   --blue: #3986ed;
   --orange: #f18a36;
@@ -35,8 +35,9 @@
   --text-main: #f7f6ff;
   --text-muted: #adb1c9;
   --border-color: #30334a;
-  --accent: #ad9aff;
+  --accent: #b4caff;
   --teal: #43d4b9;
+  --button: #285c84;
   --blue: #72aeff;
   --orange: #ffb366;
 }
@@ -137,7 +138,6 @@ nav a,
 .text-action,
 .tile,
 .avatar,
-.metric-title,
 .date-line,
 .status,
 .legend,
@@ -322,7 +322,7 @@ main {
   background: var(--button);
   border-color: var(--button);
   color: white;
-  box-shadow: 0 3px 7px #4931a321;
+  box-shadow: 0 3px 7px #13283e1a;
 }
 .btn.primary:hover {
   background: color-mix(in srgb, var(--button), black 12%);
