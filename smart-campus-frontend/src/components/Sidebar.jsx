@@ -1,3 +1,4 @@
+import { useDemo, stepDemo, toggleDemo, demoMode } from '../demo'
 import { createElement, useEffect, useState } from 'react'
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -10,6 +11,9 @@ import {
   History,
   Trophy,
   PanelLeft,
+  Pause,
+  Play,
+  StepForward,
   Search,
   ChevronDown,
   Sun,
@@ -85,6 +89,31 @@ function PageSearch({ close }) {
   )
 }
 
+function DemoControls() {
+  const demo = useDemo()
+  if (!demo) return null
+  return (
+    <div className="demo-controls">
+      <button
+        className="demo-button"
+        onClick={toggleDemo}
+        aria-label={demo.paused ? 'Resume demo' : 'Pause demo'}
+        title={demo.paused ? 'Resume demo' : 'Pause demo'}
+      >
+        <span className={'status ' + (demo.paused ? '' : 'online')}>
+          {demo.paused ? 'Paused' : 'Demo'}
+        </span>
+        {demo.paused ? <Play size={15} /> : <Pause size={15} />}
+      </button>
+      {demo.paused && (
+        <button aria-label="Next event" title="Next event" className="icon-btn" onClick={stepDemo}>
+          <StepForward size={16} />
+        </button>
+      )}
+    </div>
+  )
+}
+
 export default function Sidebar() {
   const { pathname } = useLocation()
   const { theme, changeTheme } = useTheme()
@@ -92,11 +121,11 @@ export default function Sidebar() {
   const [panel, setPanel] = useState('')
   const close = () => setPanel('')
   const title = pages.find(([path]) => path === pathname)?.[1]
-  const role = localStorage.getItem('role') || 'Admin'
+  const role = demoMode ? 'Admin' : localStorage.getItem('role') || 'Admin'
   useMotion(pathname)
 
   useEffect(() => {
-    document.title = title + ' · Identa'
+    document.title = title + ' · ESP32'
     const onKey = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
@@ -146,9 +175,9 @@ export default function Sidebar() {
   return (
     <div className={collapsed ? 'shell compact' : 'shell'}>
       <aside className="sidebar" data-lenis-prevent>
-        <Link className="brand" to="/dashboard" aria-label="Identa home">
-          <img src="/identa.svg" alt="" />
-          <span>Identa</span>
+        <Link className="brand" to="/dashboard" aria-label="ESP32 home">
+          <img src="/espressif.svg" alt="" />
+          <span>ESP32</span>
         </Link>
         {navigation}
       </aside>
@@ -170,6 +199,11 @@ export default function Sidebar() {
         </button>
         <span className="bar-divider" />
         <strong>{title}</strong>
+        <Link className="mobile-brand" to="/dashboard">
+          <img src="/espressif.svg" alt="" />
+          ESP32
+        </Link>
+        <DemoControls />
         <button className="search-btn" aria-label="Search pages" onClick={() => setPanel('search')}>
           <Search size={17} />
           <span>Search pages…</span>
@@ -190,7 +224,7 @@ export default function Sidebar() {
         <Outlet />
       </main>
       {panel === 'nav' && (
-        <Dialog className="drawer" title="Identa" onDismiss={close}>
+        <Dialog className="drawer" title="ESP32" onDismiss={close}>
           {navigation}
         </Dialog>
       )}
@@ -214,8 +248,10 @@ export default function Sidebar() {
           <button
             className="btn"
             onClick={() => {
-              localStorage.removeItem('token')
-              localStorage.removeItem('role')
+              if (!demoMode) {
+                localStorage.removeItem('token')
+                localStorage.removeItem('role')
+              }
               window.location.assign('/login')
             }}
           >
@@ -227,6 +263,15 @@ export default function Sidebar() {
       {panel === 'help' && (
         <Dialog title="Quick guide" onDismiss={close}>
           <section>
+            {demoMode && (
+              <>
+                <h3>Campus demo</h3>
+                <p>
+                  Pause the demo in the top bar, then use Next event to advance one step. Reload the page
+                  to restart with fresh data.
+                </p>
+              </>
+            )}
             <h3>Take attendance</h3>
             <p>
               Open Attendance, choose your class and start a session. Review detected students, make any

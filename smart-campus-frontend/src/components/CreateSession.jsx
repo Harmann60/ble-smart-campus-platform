@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Radio, History } from 'lucide-react'
-import axios from 'axios'
-import API_BASE from '../api'
+import { post } from '../api'
 
 const subjects = { '2024-28': ['DSA', 'DBMS', 'OS'], '2023-27': ['CN', 'TOC', 'AI'] }
 const divisions = ['CSE A-1', 'CSE A-2', 'CSE A-3', 'CSE B-1', 'CSE B-2', 'CSE B-3']
@@ -21,8 +20,8 @@ export default function CreateSession({ onSessionStart }) {
     setBusy(true)
     setError(false)
     try {
-      const { data } = await axios.post(
-        API_BASE + '/api/session/start',
+      const data = await post(
+        '/api/session/start',
         {
           ...form,
           start_time: start,

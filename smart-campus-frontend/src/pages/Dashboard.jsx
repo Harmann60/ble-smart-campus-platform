@@ -1,3 +1,4 @@
+import { useDemo } from '../demo'
 import { createElement, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -32,14 +33,16 @@ function Activity({ events, now }) {
         const mins = Math.max(0, Math.floor((now - date) / 60000))
         const ago =
           mins < 1
-            ? 'Just now'
+            ? now - date < 3000
+              ? 'Just now'
+              : Math.floor((now - date) / 1000) + 's ago'
             : mins < 60
               ? mins + 'm ago'
               : mins < 1440
                 ? Math.floor(mins / 60) + 'h ago'
                 : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
         return (
-          <li key={i}>
+          <li key={[type, detail, time, i].join('-')}>
             <span className={'tile ' + color}>{createElement(Icon, { size: 18 })}</span>
             <div>
               <b>{name}</b>
@@ -61,7 +64,8 @@ export default function Dashboard() {
   const scans = useFeed('/api/nfc/logs')
   const radar = useFeed('/api/ble/live-radar')
   const sources = [classes, loans, scans, radar]
-  const now = new Date()
+  const demo = useDemo()
+  const now = demo ? new Date(demo.now) : new Date()
   const offline = sources.every((feed) => !feed.rows && feed.error)
   const failed = sources.some((feed) => feed.error)
   const connecting = sources.every((feed) => !feed.rows && !feed.error)
@@ -69,13 +73,28 @@ export default function Dashboard() {
   const retry = () => sources.forEach((feed) => feed.refresh())
   const services = [
     ['book', 'Library', '/library', loans.rows && activeLoans(loans.rows).length + ' on loan'],
-    ['ble', 'Attendance', '/attendance', radar.rows && radar.rows.length + ' BLE detections in 1h'],
-    ['payment', 'Canteen', '/canteen', 'Payments'],
+    [
+      'ble',
+      'Attendance',
+      '/attendance',
+      radar.rows && radar.rows.length + (demo ? ' devices detected' : ' BLE detections in 1h'),
+    ],
+    [
+      'payment',
+      'Canteen',
+      '/canteen',
+      demo ? demo.payments.filter((row) => row.status === 'GRANTED').length + ' payments' : 'Payments',
+    ],
   ]
   return (
     <div className="dashboard">
       <section className="hero" data-enter>
-        <img className="campus-art" src="/campus.webp" alt="" fetchPriority="high" />
+        <img
+          className="campus-art"
+          src="/sit-pune.jpg"
+          alt="Symbiosis Institute of Technology, Pune entrance"
+          fetchPriority="high"
+        />
         <div className="hero-copy">
           <div className="date-line">
             <CalendarDays size={16} />
@@ -86,11 +105,21 @@ export default function Dashboard() {
               year: 'numeric',
             })}
           </div>
-          <h1>Campus overview</h1>
+          <h1>SIT Pune</h1>
+          <p className="campus-name">Symbiosis Institute of Technology</p>
           <div className="flex gap-3">
             <Link className="btn primary" to="/attendance">
-              <Plus size={18} />
-              New session
+              {demo?.active ? (
+                <>
+                  <Radio size={18} />
+                  Classroom radar
+                </>
+              ) : (
+                <>
+                  <Plus size={18} />
+                  New session
+                </>
+              )}
             </Link>
             <Link className="btn" to="/attendance-logs">
               <History size={17} />
@@ -121,7 +150,7 @@ export default function Dashboard() {
             <section className="card" data-enter>
               <div className="row-between">
                 <h2>Campus services</h2>
-                {sources.every((feed) => feed.rows && !feed.error) && (
+                {!demo && sources.every((feed) => feed.rows && !feed.error) && (
                   <span className="status online">Live data</span>
                 )}
               </div>

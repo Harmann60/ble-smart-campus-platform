@@ -3,7 +3,8 @@ import axios from 'axios'
 
 import { Save } from 'lucide-react'
 import CreateSession from '../components/CreateSession'
-import API_BASE from '../api'
+import API_BASE, { post } from '../api'
+import { useDemo, demoMode } from '../demo'
 
 const normalizeRoster = (rows) =>
   rows.map((row) => ({
@@ -42,12 +43,16 @@ const buildAttendancePayload = (rows) =>
     student_id: row.student_id,
     status: row.status,
     comment: row.comment,
+    ...(demoMode ? { manual_override: row.manual_override } : {}),
   }))
 
 const Attendance = () => {
-  const [session, setSession] = useState(null)
+  const demo = useDemo()
+  const [session, setSession] = useState(() => demo?.active || null)
+  const [creating, setCreating] = useState(false)
   const [roster, setRoster] = useState([])
-  const [liveStudents, setLiveStudents] = useState([])
+  const [liveRows, setLiveStudents] = useState([])
+  const liveStudents = demo ? demo.radar : liveRows
   const [isSaving, setIsSaving] = useState(false)
   const [isSavingSession, setIsSavingSession] = useState(false)
   const [rosterError, setRosterError] = useState(false)
@@ -60,6 +65,7 @@ const Attendance = () => {
       return undefined
     }
 
+    if (demoMode) return
     let disposed = false
     const fetchRoster = async () => {
       try {
@@ -85,6 +91,7 @@ const Attendance = () => {
       return undefined
     }
 
+    if (demoMode) return
     let disposed = false
 
     const fetchLiveStudents = async () => {
@@ -134,15 +141,23 @@ const Attendance = () => {
     }
   }, [session])
 
-  const attendanceRows = roster.map((row) => {
+  // Keep edits local until Save, even while new beacon readings arrive.
+  const attendanceRows = (demo ? demo.active?.students || [] : roster).map((studentRow) => {
+    const row = demo
+      ? roster.find((edit) => edit.student_id === studentRow.student_id) || studentRow
+      : studentRow
     if (row.manual_override) return row
-    const detected = liveStudents.some((student) => isDetectedForRow(row, student))
+    const detected = liveStudents.some((student) =>
+      demo ? row.student_id === student.student_id : isDetectedForRow(row, student),
+    )
     return { ...row, status: detected ? 'present' : 'absent' }
   })
 
   const updateRow = (studentId, updates) => {
     setRoster((prevRows) =>
-      prevRows.map((row) => (row.student_id === studentId ? { ...row, ...updates } : row)),
+      (demo ? attendanceRows : prevRows).map((row) =>
+        row.student_id === studentId ? { ...row, ...updates } : row,
+      ),
     )
   }
 
@@ -159,7 +174,7 @@ const Attendance = () => {
 
   const markAll = (status) => {
     setRoster((prevRows) =>
-      prevRows.map((row) => ({
+      (demo ? attendanceRows : prevRows).map((row) => ({
         ...row,
         status,
         manual_override: true,
@@ -176,7 +191,7 @@ const Attendance = () => {
       setIsSaving(true)
       setSaveMessage('')
 
-      await axios.post(`${API_BASE}/api/attendance/save`, {
+      await post('/api/attendance/save', {
         session_id: session.id,
         attendance: buildAttendancePayload(attendanceRows),
       })
@@ -199,7 +214,7 @@ const Attendance = () => {
       setIsSavingSession(true)
       setSaveMessage('')
 
-      await axios.post(`${API_BASE}/api/attendance/logs`, {
+      await post('/api/attendance/logs', {
         session_id: session.id,
         subject: session.subject,
         batch: session.batch,
@@ -251,7 +266,7 @@ const Attendance = () => {
 
   async function stopSession() {
     try {
-      await axios.post(API_BASE + '/api/session/stop')
+      await post('/api/session/stop')
       setSession(null)
       setLiveStudents([])
       setRoster([])
@@ -263,7 +278,24 @@ const Attendance = () => {
       setSaveMessage('Unable to stop session. Try again.')
     }
   }
-  if (!session) return <CreateSession onSessionStart={setSession} />
+  if (!session || creating)
+    return (
+      <>
+        {creating && (
+          <button className="btn mb-4" onClick={() => setCreating(false)}>
+            Back to radar
+          </button>
+        )}
+        <CreateSession
+          onSessionStart={(data) => {
+            setSession(data)
+            setCreating(false)
+            setRoster([])
+            setSaveMessage('')
+          }}
+        />
+      </>
+    )
 
   return (
     <div className="space-y-5">
@@ -274,10 +306,27 @@ const Attendance = () => {
             {session.subject} · {session.division}
           </p>
         </div>
-        <button className="btn" disabled={isSaving || isSavingSession} onClick={stopSession}>
-          Stop session
-        </button>
+        <div className="flex gap-2">
+          {demo && (
+            <button className="btn primary" onClick={() => setCreating(true)}>
+              New session
+            </button>
+          )}
+          <button className="btn" disabled={isSaving || isSavingSession} onClick={stopSession}>
+            Stop session
+          </button>
+        </div>
       </header>
+      {demo && (
+        <div className="signal-strip">
+          <b>ESP32 · {session.room_no ? 'Room ' + session.room_no : session.division}</b>
+          <span>
+            {liveStudents.length
+              ? liveStudents[0].student_name + ' · ' + liveStudents[0].rssi + ' dBm'
+              : 'Scanning for devices…'}
+          </span>
+        </div>
+      )}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           ['Present', presentCount],
@@ -300,7 +349,7 @@ const Attendance = () => {
         {saveMessage && <p role="status">{saveMessage}</p>}
         {rosterError ? (
           <p role="alert">Couldn’t load the roster.</p>
-        ) : !ready ? (
+        ) : !ready && !demo ? (
           <p>Loading roster…</p>
         ) : !attendanceRows.length ? (
           <p>No students found for this class.</p>

@@ -6,31 +6,38 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 20px;
-  background: #e9e6fd;
-  color: #1d1b3d;
+  background: #fbf1e4;
+  color: #222637;
 }
 .campus-art {
   position: absolute;
   top: 0;
   right: 0;
   height: 100%;
-  width: 70%;
-  mask-image: linear-gradient(to right, transparent, #000 29%);
+  width: 56%;
+  object-fit: cover;
+  object-position: 54% 23%;
   z-index: -1;
 }
 .hero-copy {
-  padding: clamp(30px, 2.6vw, 42px);
+  padding: clamp(30px, 2.75vw, 48px);
+  width: 44%;
 }
 .date-line {
   gap: 8px;
-  color: #4d4b72;
+  color: #695543;
   font-size: 13px;
   font-weight: 650;
 }
 .hero h1 {
   font-size: clamp(32px, 3.15vw, 50px);
   letter-spacing: -0.055em;
-  margin: 8px 0 24px;
+  margin: 12px 0 2px;
+}
+.campus-name {
+  color: inherit;
+  font-size: 15px;
+  margin-bottom: 24px;
 }
 .hero .btn:not(.primary) {
   background: #ffffffde;
@@ -308,13 +315,28 @@
     font-size: 32px;
   }
 }
+@media (min-width: 641px) and (max-width: 1140px) {
+  .hero .btn {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .hero-copy {
+    padding: 24px;
+  }
+  .campus-name {
+    font-size: 14px;
+  }
+}
 @media (max-width: 815px) {
   .details-grid {
     grid-template-columns: 100%;
   }
   .campus-art {
-    width: 76%;
-    mask-image: linear-gradient(to right, transparent 9%, #000 46%);
+    width: 48%;
+  }
+  .hero-copy {
+    width: 52%;
+    padding: 24px;
   }
 }
 @media (max-width: 640px) {
@@ -322,11 +344,20 @@
     --space: 12px;
   }
   .hero-copy {
-    padding: 22px 20px 137px;
+    width: 100%;
+    padding: 20px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+  }
+  .campus-name {
+    margin-bottom: 16px;
+    font-size: 14px;
   }
   .hero h1 {
     font-size: clamp(25px, 7.2vw, 32px);
-    margin: 6px 0 16px;
+    margin: 6px 0 0;
   }
   .hero .btn {
     font-size: 12px;
@@ -336,10 +367,9 @@
   }
   .campus-art {
     width: 100%;
-    height: 145px;
-    top: auto;
-    bottom: 0;
-    mask-image: linear-gradient(to bottom, transparent, #000 17%);
+    position: relative;
+    height: auto;
+    aspect-ratio: 2.15;
   }
   .date-line {
     font-size: 12px;

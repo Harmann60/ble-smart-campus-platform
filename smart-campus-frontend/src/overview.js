@@ -38,7 +38,7 @@ export function activityFeed(sessions, books, scans, radar) {
   const events = []
   for (const s of sessions || []) events.push(['class', 'Session started', s.className, s.start_time])
   for (const b of books || []) {
-    const detail = [b.user_uid, b.book_uid].filter(Boolean).join(' · ')
+    const detail = [b.reader || b.user_uid, b.title || b.book_uid].filter(Boolean).join(' · ')
     events.push(['book', 'Book issued', detail, b.issue_date])
     if (b.return_date) events.push(['book', 'Book returned', detail, b.return_date])
   }

@@ -46,7 +46,10 @@ export default function Canteen() {
               <span className="avatar">{(row.user_name || '?')[0]}</span>
               <div>
                 <b>{row.user_name || 'Unknown student'}</b>
-                <p>{row.rfid_uid}</p>
+                <p>
+                  {row.item && row.item + ' · '}
+                  {row.rfid_uid}
+                </p>
               </div>
               <div className="ml-auto text-right">
                 <b>{row.status === 'GRANTED' ? '₹' + row.amount : 'Declined'}</b>

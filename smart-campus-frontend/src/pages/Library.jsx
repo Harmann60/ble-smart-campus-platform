@@ -8,7 +8,7 @@ export default function Library() {
   const loans = activeLoans(rows)
   const due = loans
     ?.filter((book) => book.due_date)
-    .sort((a, b) => new Date(a.due_date) - new Date(b.due_date))
+    .sort((a, b) => new Date(b.issue_date) - new Date(a.issue_date))
   return (
     <div className="space-y-6">
       <header className="row-between" data-enter>
@@ -38,8 +38,11 @@ export default function Library() {
                     <BookOpen size={18} />
                   </span>
                   <div>
-                    <b>{book.book_uid}</b>
-                    <p>{book.user_uid}</p>
+                    <b>{book.title || book.book_uid}</b>
+                    <p>
+                      {book.reader || book.user_uid}
+                      {book.title && ' · ' + book.book_uid}
+                    </p>
                   </div>
                   <span className="ml-auto text-right text-campus-secondary">
                     {book.due_date

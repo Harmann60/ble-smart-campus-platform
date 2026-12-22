@@ -1,3 +1,4 @@
+import { demoMode } from '../demo'
 import { useState } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
@@ -9,6 +10,7 @@ export default function Login() {
   const navigate = useNavigate()
   async function signIn(e) {
     e.preventDefault()
+    if (demoMode) return
     setBusy(true)
     setError('')
     try {
@@ -29,31 +31,46 @@ export default function Login() {
   return (
     <div className="min-h-screen grid place-items-center p-4">
       <div className="card max-w-md w-full !p-0 overflow-hidden">
-        <img src="/campus.webp" alt="" />
+        <img src="/sit-pune.jpg" alt="Symbiosis Institute of Technology, Pune" />
         <form className="p-6 sm:p-8 space-y-5 form-grid" onSubmit={signIn}>
           <h1 className="flex gap-2 items-center text-2xl">
-            <img src="/identa.svg" width="32" alt="" />
-            Identa sign in
+            <img src="/espressif.svg" width="32" alt="" />
+            ESP32
           </h1>
-          <p>Demo environment. Use test credentials only.</p>
-          <label>
-            Email
-            <input className="field" type="email" name="email" autoComplete="username" required />
-          </label>
-          <label>
-            Password
-            <input
-              className="field"
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <button className="btn primary w-full" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
-          </button>
+          {demoMode ? (
+            <>
+              <p>Symbiosis Institute of Technology, Pune</p>
+              <button
+                className="btn primary w-full"
+                type="button"
+                onClick={() => navigate('/dashboard', { replace: true })}
+              >
+                Open campus demo
+              </button>
+            </>
+          ) : (
+            <>
+              <p>Demo environment. Use test credentials only.</p>
+              <label>
+                Email
+                <input className="field" type="email" name="email" autoComplete="username" required />
+              </label>
+              <label>
+                Password
+                <input
+                  className="field"
+                  type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+              {error && <p role="alert">{error}</p>}
+              <button className="btn primary w-full" disabled={busy}>
+                {busy ? 'Signing in…' : 'Sign in'}
+              </button>
+            </>
+          )}
         </form>
       </div>
     </div>

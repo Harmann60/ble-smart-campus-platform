@@ -2,6 +2,7 @@ import { useState } from 'react'
 import axios from 'axios'
 import { Search } from 'lucide-react'
 import API_BASE from '../api'
+import { demoMode, demoAction } from '../demo'
 import { useFeed } from '../useFeed'
 
 const date = (value) =>
@@ -13,7 +14,7 @@ export default function LibraryLogs() {
   const [message, setMessage] = useState('')
   const { rows, error, refresh } = useFeed('/api/library/transactions')
   const filtered = rows?.filter((row) =>
-    [row.book_uid, row.user_uid].some((id) =>
+    [row.book_uid, row.user_uid, row.title || '', row.reader || ''].some((id) =>
       String(id).toLowerCase().includes(query.trim().toLowerCase()),
     ),
   )
@@ -22,7 +23,8 @@ export default function LibraryLogs() {
     setClearing(id)
     setMessage('')
     try {
-      await axios.post(API_BASE + '/api/library/clear-fine/' + id)
+      if (demoMode) demoAction('/api/library/clear-fine', { id })
+      else await axios.post(API_BASE + '/api/library/clear-fine/' + id)
       refresh()
       setMessage('Fine cleared.')
     } catch {
@@ -41,8 +43,8 @@ export default function LibraryLogs() {
           <input
             className="field !pl-11"
             type="search"
-            placeholder="Search book or student ID"
-            aria-label="Search book or student ID"
+            placeholder="Search book or student"
+            aria-label="Search book or student"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -69,20 +71,22 @@ export default function LibraryLogs() {
           <table className="records">
             <thead>
               <tr>
-                {['Book ID', 'Student ID', 'Issued', 'Returned', 'Fine', 'Status', 'Action'].map(
-                  (label) => (
-                    <th key={label}>{label}</th>
-                  ),
-                )}
+                {['Book', 'Student', 'Issued', 'Returned', 'Fine', 'Status', 'Action'].map((label) => (
+                  <th key={label}>{label}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {filtered.map((row) => (
                 <tr key={row.id}>
                   <td>
-                    <b>{row.book_uid}</b>
+                    <b>{row.title || row.book_uid}</b>
+                    {row.title && <p>{row.book_uid}</p>}
                   </td>
-                  <td>{row.user_uid}</td>
+                  <td>
+                    {row.reader || row.user_uid}
+                    {row.reader && <p>{row.user_uid}</p>}
+                  </td>
                   <td>{date(row.issue_date)}</td>
                   <td>{date(row.return_date)}</td>
                   <td>{row.fine_amount > 0 ? '₹' + row.fine_amount : '—'}</td>
