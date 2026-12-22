@@ -20,7 +20,7 @@ export default function QuizDashboard() {
     <div className="space-y-6">
       <header data-enter>
         <h1>Quiz results</h1>
-        <p>Class performance · Demo quiz</p>
+        <p>Demo quiz</p>
       </header>
       {quiz === null ? (
         <p>Loading results…</p>

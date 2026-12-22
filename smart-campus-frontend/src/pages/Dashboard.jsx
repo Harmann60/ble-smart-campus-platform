@@ -6,22 +6,16 @@ import {
   History,
   CalendarCheck,
   Radio,
-  Users,
+  RefreshCw,
   BookOpen,
   Coffee,
   Plus,
 } from 'lucide-react'
 import Dialog from '../components/Dialog'
-import Trends, { Sparkline } from '../components/Trends'
+import Trends from '../components/Trends'
 import { useFeed } from '../useFeed'
-import { activityFeed, attendanceSeries, demo, summary } from '../overview'
+import { activityFeed, activeLoans } from '../overview'
 
-const metrics = [
-  [Users, 'Students tracked', 'Last 7 days', 'violet'],
-  [CalendarCheck, 'Avg. attendance', 'Last 7 days', 'green'],
-  [BookOpen, 'Library loans', 'On loan now', 'blue'],
-  [Radio, 'BLE detections', 'Last hour', 'orange'],
-]
 const eventTypes = {
   class: [CalendarCheck, 'violet'],
   book: [BookOpen, 'blue'],
@@ -29,13 +23,13 @@ const eventTypes = {
   ble: [Radio, 'green'],
 }
 
-function Activity({ events, now, sample }) {
+function Activity({ events, now }) {
   return (
     <ul className="events">
       {events.map(([type, name, detail, time], i) => {
         const [Icon, color] = eventTypes[type]
         const date = new Date(time)
-        const mins = sample ? time : Math.max(0, Math.floor((now - date) / 60000))
+        const mins = Math.max(0, Math.floor((now - date) / 60000))
         const ago =
           mins < 1
             ? 'Just now'
@@ -68,17 +62,16 @@ export default function Dashboard() {
   const radar = useFeed('/api/ble/live-radar')
   const sources = [classes, loans, scans, radar]
   const now = new Date()
-  const sample = sources.every((feed) => !feed.rows && feed.error)
-  const status = sample
-    ? 'Demo data'
-    : sources.some((feed) => feed.error)
-      ? 'Some feeds unavailable'
-      : sources.some((feed) => !feed.rows)
-        ? 'Connecting'
-        : 'Live data'
-  const stats = sample ? demo.metrics : summary(classes.rows, loans.rows, radar.rows, now)
-  const series = sample ? demo.attendance : attendanceSeries(classes.rows || [], now, 60)
-  const events = sample ? demo.activity : activityFeed(classes.rows, loans.rows, scans.rows, radar.rows)
+  const offline = sources.every((feed) => !feed.rows && feed.error)
+  const failed = sources.some((feed) => feed.error)
+  const connecting = sources.every((feed) => !feed.rows && !feed.error)
+  const events = activityFeed(classes.rows, loans.rows, scans.rows, radar.rows)
+  const retry = () => sources.forEach((feed) => feed.refresh())
+  const services = [
+    ['book', 'Library', '/library', loans.rows && activeLoans(loans.rows).length + ' on loan'],
+    ['ble', 'Attendance', '/attendance', radar.rows && radar.rows.length + ' BLE detections in 1h'],
+    ['payment', 'Canteen', '/canteen', 'Payments'],
+  ]
   return (
     <div className="dashboard">
       <section className="hero" data-enter>
@@ -106,41 +99,67 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
-      <div className="row-between snapshot">
-        <h2>Campus snapshot</h2>
-        <span className={'status ' + (status === 'Live data' ? 'online' : '')}>{status}</span>
-      </div>
-      <div className="metrics">
-        {metrics.map(([Icon, name, scope, color], i) => (
-          <article className={'card metric ' + color} data-enter key={name}>
-            <div className="metric-title">
-              <span className="tile">{createElement(Icon, { size: 19 })}</span>
-              {name}
-            </div>
-            <strong>{stats[i][0] ?? '—'}</strong>
-            <small>{scope}</small>
-            <Sparkline values={stats[i][1]} id={color} />
-          </article>
-        ))}
-      </div>
-      <div className="details-grid">
-        <Trends series={series} now={now} />
-        <section className="card activity" data-enter>
-          <div className="row-between">
-            <h2>Recent activity</h2>
-            <button className="text-action" onClick={() => setShowAll(true)}>
-              View all <ArrowRight size={15} />
-            </button>
+
+      {failed && (
+        <div className="row-between feed-notice" role="status">
+          <p>{offline ? 'Campus server unavailable.' : 'Some campus records may be out of date.'}</p>
+          <button className="text-action" onClick={retry}>
+            <RefreshCw size={15} />
+            Retry
+          </button>
+        </div>
+      )}
+      {connecting && (
+        <p className="empty" role="status">
+          Connecting…
+        </p>
+      )}
+      {!connecting && (
+        <div className={offline ? 'offline' : 'details-grid'}>
+          {!offline && <Trends sessions={classes.rows} now={now} />}
+          <div className="service-column">
+            <section className="card" data-enter>
+              <div className="row-between">
+                <h2>Campus services</h2>
+                {sources.every((feed) => feed.rows && !feed.error) && (
+                  <span className="status online">Live data</span>
+                )}
+              </div>
+              <div className="service-list">
+                {services.map(([type, name, path, detail]) => {
+                  const [Icon, color] = eventTypes[type]
+                  return (
+                    <Link key={type} to={path}>
+                      <span className={'tile ' + color}>
+                        <Icon size={18} />
+                      </span>
+                      <b>{name}</b>
+                      <small>{detail}</small>
+                      <ArrowRight size={15} />
+                    </Link>
+                  )
+                })}
+              </div>
+            </section>
+            {!offline && (
+              <section className="card activity" data-enter>
+                <div className="row-between">
+                  <h2>Recent activity</h2>
+                  {events.length > 0 && (
+                    <button className="text-action" onClick={() => setShowAll(true)}>
+                      View all <ArrowRight size={15} />
+                    </button>
+                  )}
+                </div>
+                <Activity events={events.slice(0, 3)} now={now} />
+              </section>
+            )}
           </div>
-          <Activity events={events.slice(0, 5)} now={now} sample={sample} />
-        </section>
-      </div>
+        </div>
+      )}
       {showAll && (
-        <Dialog
-          title={sample ? 'Activity · Demo data' : 'Recent activity'}
-          onDismiss={() => setShowAll(false)}
-        >
-          <Activity events={events} now={now} sample={sample} />
+        <Dialog title="Recent activity" onDismiss={() => setShowAll(false)}>
+          <Activity events={events} now={now} />
         </Dialog>
       )}
     </div>

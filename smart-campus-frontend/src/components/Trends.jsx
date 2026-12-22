@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import gsap from 'gsap'
-import { dayOffset } from '../overview'
+import { dayOffset, attendanceSummary, attendanceSeries } from '../overview'
 
 // Horizontal tangents at the observations avoid overshooting the measured rates.
 // Missing days break the line instead of implying zero attendance.
@@ -21,39 +21,16 @@ function curve(values, fill = false) {
   return path
 }
 
-export function Sparkline({ values, id }) {
-  if (!values || values.filter((v) => v != null).length < 2) return null
-  const valid = values.filter((v) => v != null)
-  const min = Math.min(...valid)
-  const range = Math.max(...valid) - min
-  const data = values.map((v) => (v == null ? null : range ? 15 + ((v - min) * 75) / range : 50))
-  return (
-    <svg viewBox="0 0 600 100" preserveAspectRatio="none" className="spark" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".25" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={curve(data, true)} fill={'url(#' + id + ')'} />
-      <path
-        d={curve(data)}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  )
-}
-
 const percent = (n) => (n == null ? '—' : Number(n.toFixed(1)) + '%')
-export default function Trends({ series, now }) {
+export default function Trends({ sessions, now }) {
   const [days, setDays] = useState(7)
   const [selected, select] = useState(null)
   const plot = useRef(null)
+  const series = attendanceSeries(sessions || [], now, 2 * days)
+  const { average, students } = attendanceSummary(sessions || [], now, days)
   const current = series.slice(-days)
   const previous = series.slice(-2 * days, -days)
+  const hasComparison = previous.some((v) => v != null)
   const hasData = [...current, ...previous].some((v) => v != null)
   useLayoutEffect(() => {
     if (!hasData) return
@@ -94,10 +71,20 @@ export default function Trends({ series, now }) {
           <ChevronDown size={14} />
         </label>
       </div>
-      <div className="legend">
-        <span>Attendance</span>
-        <span>Previous period</span>
-      </div>
+      {average != null && (
+        <div className="attendance-summary">
+          <strong>{percent(average)}</strong>
+          <span>
+            average across {students.toLocaleString()} {students === 1 ? 'student' : 'students'}
+          </span>
+        </div>
+      )}
+      {hasComparison && (
+        <div className="legend">
+          <span>Attendance</span>
+          <span>Previous period</span>
+        </div>
+      )}
       {hasData ? (
         <div className="plot" onMouseLeave={() => select(null)}>
           {[100, 75, 50, 25, 0].map((n) => (
@@ -153,6 +140,9 @@ export default function Trends({ series, now }) {
                   onBlur={() => select(null)}
                   onClick={() => select(i)}
                 >
+                  {value != null && current[i - 1] == null && current[i + 1] == null && (
+                    <b aria-hidden="true" className="stem" style={{ height: value + '%' }} />
+                  )}
                   {value != null && <i style={{ top: 100 - value + '%' }} />}
                   {previous[i] != null && previous[i - 1] == null && previous[i + 1] == null && (
                     <i className="prior" style={{ top: 100 - previous[i] + '%' }} />
@@ -182,7 +172,9 @@ export default function Trends({ series, now }) {
           )}
         </div>
       ) : (
-        <p className="empty">No attendance recorded for these dates.</p>
+        <p className="empty">
+          {sessions ? 'No attendance recorded for these dates.' : 'Attendance data unavailable.'}
+        </p>
       )}
     </section>
   )
