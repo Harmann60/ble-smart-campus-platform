@@ -1,4 +1,6 @@
-# Identa frontend
+# ESP32 · SIT Pune campus demo
+
+The dashboard opens at `/dashboard` with the simulation already running. All people, transactions, quiz scores and attendance records in demo mode are fictional. The browser needs no API server, account or physical ESP32.
 
 Use Node 20.19+ or 22.12+ and run these commands in `smart-campus-frontend`.
 
@@ -7,19 +9,22 @@ npm ci
 npm run dev
 ```
 
-The dashboard opens at `/dashboard`. Set `VITE_API_URL` to the Express server origin if it differs from `http://localhost:5000`. To run the server locally, install its dependencies and run `npm start` in `../smart-campus-backend`. Use test data only. The current backend has a demonstration login and does not authenticate users.
+## Present the demo
 
-## Dashboard data
+- Click **Demo** in the top bar to pause. Use **Next event** to advance one step or **Paused** to resume. Reload to start over. Each tab has independent state.
+- Every three seconds the simulator updates classroom readings and quiz responses. Payments and library events alternate. The dashboard and detail pages share the same records.
+- Open **Classroom radar** to see signal strength and detections. Start a new session, change a student's status, save and open the matching roster in **Attendance logs**. The CSV export uses the displayed roster.
+- Search the library logs by book, student or ID. Clearing a fine affects only this demo. The canteen summarizes the most recent 50 scans and excludes declined payments from revenue.
+- Compare attendance over 7, 14 or 30 days. The chart counts present records across the selected rosters. Focus a point to compare values.
+- Press Ctrl or Command + K to navigate. GSAP and Lenis respect reduced motion.
 
-- When all four feeds fail on first load, the dashboard offers a retry and links to services. No records are fabricated. A refresh failure preserves the last successful values and displays a warning.
-- The student count includes distinct students in saved rosters for the selected period. Attendance divides present records by all roster entries. Late records are separate from present records. Days without records appear as gaps.
-- The chart compares consecutive 7, 14 or 30 day periods. Focus a point or hover over it to compare values.
-- Library loans count issued books. BLE detections cover the server's one-hour radar window. The canteen page summarizes payments within the latest 50 NFC scans.
-- The library lists current loans and due dates from transactions. The quiz API still returns demo results.
+## Optional Express connection
 
-## Navigation and motion
+Set `VITE_DEMO_MODE=false` and set `VITE_API_URL` to your server origin (default `http://localhost:5000`) before starting Vite or building. This disables the browser simulator. The existing server uses demo authentication and sample quiz results. Use test data only.
 
-Press Ctrl or Command + K to find a page. Use the account menu to choose a theme or sign out. GSAP animates page entries and chart transitions. Lenis shares its animation clock and leaves touch scrolling and dialog content native. Reduced motion disables both.
+## Assets
+
+The [SIT Pune entrance photograph](https://www.indiatoday.in/impact-feature/story/sit-pune-prepares-students-for-the-future-with-cutting-edge-programs-2352990-2023-03-29) is from India Today. The [Espressif mark](https://cdn.simpleicons.org/espressif) comes from Simple Icons. This is a student demonstration.
 
 ## Checks
 

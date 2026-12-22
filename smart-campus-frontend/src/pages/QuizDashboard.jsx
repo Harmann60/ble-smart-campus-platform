@@ -1,11 +1,15 @@
+import { useDemo, demoMode } from '../demo'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import API_BASE from '../api'
 
 export default function QuizDashboard() {
-  const [quiz, setQuiz] = useState(null)
+  const demo = useDemo()
+  const [results, setQuiz] = useState(null)
+  const quiz = demo ? demo.quiz : results
   const [attempt, retry] = useState(0)
   useEffect(() => {
+    if (demoMode) return
     const controller = new AbortController()
     axios
       .get(API_BASE + '/api/quiz/analytics', { signal: controller.signal, timeout: 12000 })
@@ -20,7 +24,7 @@ export default function QuizDashboard() {
     <div className="space-y-6">
       <header data-enter>
         <h1>Quiz results</h1>
-        <p>Demo quiz</p>
+        {!demo && <p>Demo quiz</p>}
       </header>
       {quiz === null ? (
         <p>Loading results…</p>
@@ -41,6 +45,14 @@ export default function QuizDashboard() {
         <>
           <section className="card">
             <h2>{quiz.quizTitle}</h2>
+            {demo && (
+              <div className="signal-strip mt-4">
+                <b>Latest submission</b>
+                <span>
+                  {quiz.latest.name} · {quiz.latest.score}/10
+                </span>
+              </div>
+            )}
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
               {[
                 ['Class average', quiz.classAverage + '%'],

@@ -5,12 +5,12 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #f7f8fc;
+  --bg-main: #f8f8f7;
   --bg-card: #fff;
   --text-main: #191b31;
   --text-muted: #687086;
   --border-color: #e4e6ef;
-  --accent: #3c5485;
+  --accent: #b5362e;
   --button: #1d293e;
   --teal: #10a88b;
   --blue: #3986ed;
@@ -512,4 +512,100 @@ dialog::backdrop {
 }
 [data-theme='london'] [role='alert'] {
   color: #ffa6a6;
+}
+
+.demo-controls,
+.demo-button,
+.mobile-brand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.demo-controls {
+  margin-left: auto;
+  gap: 2px;
+}
+.demo-button {
+  padding: 9px 6px;
+  border-radius: 8px;
+}
+.demo-button:hover {
+  background: var(--bg-main);
+}
+.demo-controls + .search-btn {
+  margin-left: 0;
+}
+.mobile-brand {
+  display: none;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.mobile-brand img {
+  width: 26px;
+}
+.signal-strip {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+.signal-strip span {
+  font: 13px var(--mono);
+}
+@media (max-width: 1080px) {
+  .search-btn {
+    width: 178px;
+  }
+}
+@media (max-width: 850px) {
+  .search-btn {
+    width: auto;
+    background: none;
+    border: none;
+  }
+  .search-btn span,
+  .search-btn kbd {
+    display: none;
+  }
+  .topbar {
+    gap: 12px;
+  }
+  .topbar strong {
+    display: none;
+  }
+  .mobile-brand {
+    display: flex;
+  }
+}
+@media (max-width: 440px) {
+  .topbar {
+    gap: 6px;
+  }
+  .mobile-brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .mobile-brand img {
+    width: 21px;
+  }
+  .demo-button {
+    gap: 4px;
+  }
+  .demo-controls .icon-btn {
+    width: 24px;
+  }
+}
+@media (max-width: 350px) {
+  .mobile-brand img {
+    display: none;
+  }
+  .topbar {
+    padding-inline: 10px;
+    gap: 3px;
+  }
 }

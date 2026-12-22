@@ -4,6 +4,7 @@ import axios from 'axios'
 import Dialog from '../components/Dialog'
 import { Calendar, Clock, Users, ChevronRight } from 'lucide-react'
 import API_BASE from '../api'
+import { demoAction, demoFeed, useDemo, demoMode } from '../demo'
 
 const formatDate = (value) => {
   if (!value) {
@@ -41,12 +42,16 @@ const formatTimeRange = (start, end) => {
 
 const AttendanceLogs = () => {
   const [message, setMessage] = useState('Loading sessions…')
-  const [logs, setLogs] = useState([])
-  const [selectedLog, setSelectedLog] = useState(null)
+  const [records, setLogs] = useState([])
+  const demo = useDemo()
+  const logs = demo ? demoFeed(demo, '/api/attendance/logs') : records
+  const [selected, setSelectedLog] = useState(null)
+  const selectedLog = logs.find((log) => log.id === selected?.id)
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState([])
 
   useEffect(() => {
+    if (demoMode) return
     const fetchLogs = async () => {
       try {
         const res = await axios.get(`${API_BASE}/api/attendance/logs`)
@@ -93,11 +98,13 @@ const AttendanceLogs = () => {
     }
 
     try {
-      await axios.delete(`${API_BASE}/api/attendance/logs`, {
-        data: {
-          session_ids: selectedIds,
-        },
-      })
+      if (demoMode) demoAction('/api/attendance/delete', { session_ids: selectedIds })
+      else
+        await axios.delete(`${API_BASE}/api/attendance/logs`, {
+          data: {
+            session_ids: selectedIds,
+          },
+        })
 
       setLogs((prev) => prev.filter((log) => !selectedIds.includes(log.id)))
       if (selectedLog && selectedIds.includes(selectedLog.id)) {

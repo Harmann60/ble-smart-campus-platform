@@ -1,3 +1,4 @@
+import { useDemo, demoMode, demoFeed } from './demo'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import API_BASE from './api'
@@ -5,9 +6,11 @@ import API_BASE from './api'
 // Keep the last successful response through transient failures. Only schedule
 // the next read after this one settles, even on a slow connection.
 export function useFeed(path, interval = 5000, unwrap = false) {
+  const demo = useDemo()
   const [state, setState] = useState({ rows: null, error: false })
   const [version, setVersion] = useState(0)
   useEffect(() => {
+    if (demoMode) return
     const controller = new AbortController()
     let timer
     async function refresh() {
@@ -27,5 +30,6 @@ export function useFeed(path, interval = 5000, unwrap = false) {
       clearTimeout(timer)
     }
   }, [path, interval, unwrap, version])
+  if (demo) return { rows: demoFeed(demo, path), error: false, refresh: () => {} }
   return { ...state, refresh: () => setVersion((v) => v + 1) }
 }

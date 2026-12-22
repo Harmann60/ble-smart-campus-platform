@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { startDemoClock } from './demo'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Sidebar from './components/Sidebar'
 import Dashboard from './pages/Dashboard'
@@ -10,6 +12,7 @@ import Login from './pages/Login'
 import QuizDashboard from './pages/QuizDashboard'
 
 export default function App() {
+  useEffect(startDemoClock, [])
   return (
     <BrowserRouter>
       <Routes>
