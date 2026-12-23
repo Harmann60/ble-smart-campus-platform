@@ -35,7 +35,7 @@ export default function Login() {
         <form className="p-6 sm:p-8 space-y-5 form-grid" onSubmit={signIn}>
           <h1 className="flex gap-2 items-center text-2xl">
             <img src="/espressif.svg" width="32" alt="" />
-            ESP32
+            Identa
           </h1>
           {demoMode ? (
             <>

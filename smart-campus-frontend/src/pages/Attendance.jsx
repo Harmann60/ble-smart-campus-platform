@@ -319,7 +319,7 @@ const Attendance = () => {
       </header>
       {demo && (
         <div className="signal-strip">
-          <b>ESP32 · {session.room_no ? 'Room ' + session.room_no : session.division}</b>
+          <b>BLE gateway · {session.room_no ? 'Room ' + session.room_no : session.division}</b>
           <span>
             {liveStudents.length
               ? liveStudents[0].student_name + ' · ' + liveStudents[0].rssi + ' dBm'

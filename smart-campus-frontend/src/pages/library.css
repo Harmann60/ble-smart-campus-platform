@@ -1,0 +1,121 @@
+.seating {
+  --seat-taken: var(--text-muted);
+  --seat-free: #087b62;
+  display: grid;
+  grid-template-columns: minmax(215px, 1fr) minmax(0, 2.15fr);
+  gap: clamp(22px, 3vw, 50px);
+  align-items: center;
+}
+[data-theme='london'] .seating {
+  --seat-free: var(--teal);
+}
+.seat-summary dl,
+.study-areas {
+  display: grid;
+  gap: clamp(14px, 2vw, 34px);
+}
+.seat-summary dl {
+  margin: 20px 0 16px;
+  grid-template-columns: auto 1fr;
+}
+.seat-summary dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.seat-summary dd {
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.seating p,
+.seat-summary dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.seat-summary dt {
+  margin-top: 6px;
+}
+.seat-summary dt::before,
+.seat-map span {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--seat-taken);
+}
+.seat-summary dt::before {
+  margin-right: 6px;
+}
+.seating .available {
+  color: var(--seat-free);
+}
+.seat-summary .available dt::before,
+.seat-map .available {
+  background: color-mix(in srgb, var(--seat-free) 9%, var(--bg-card));
+  border: 1.5px solid var(--seat-free);
+}
+.study-areas {
+  grid-template-columns: 3fr 2fr;
+}
+.study-areas p {
+  margin: 4px 0 14px;
+}
+.seat-map {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: clamp(5px, 0.55vw, 10px);
+}
+.seat-map span {
+  width: 100%;
+  max-width: 24px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  transition: background-color 0.25s;
+}
+@media (max-width: 810px) {
+  .seating {
+    grid-template-columns: 1fr;
+  }
+  .seat-summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .seat-summary dl {
+    grid-column: 1/-1;
+    grid-row: 2;
+    grid-template-columns: 1fr 1fr;
+    margin: 14px 0 0;
+  }
+}
+@media (max-width: 520px) {
+  .study-areas {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .study-areas > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+  .study-areas h3 {
+    font-size: 14px;
+  }
+  .study-areas p {
+    margin: 0;
+  }
+  .seat-map {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 7px;
+  }
+  .seat-summary dt,
+  .seating p {
+    font-size: 12px;
+  }
+}

@@ -1,9 +1,53 @@
+import { useDemo } from '../demo'
+import { seatCounts } from '../libraryOccupancy'
+import './library.css'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, RefreshCw } from 'lucide-react'
 import { useFeed } from '../useFeed'
 import { activeLoans } from '../overview'
 
+function Seating({ areas }) {
+  const { inside, empty, capacity } = seatCounts(areas)
+  return (
+    <section className="card seating" data-enter aria-label="Library occupancy">
+      <div className="seat-summary">
+        <h2>Library occupancy</h2>
+        <dl>
+          <div>
+            <dt>Students inside</dt>
+            <dd>{inside}</dd>
+          </div>
+          <div className="available">
+            <dt>Empty seats</dt>
+            <dd>{empty}</dd>
+          </div>
+        </dl>
+        <p>{capacity} seats in total</p>
+      </div>
+      <div className="study-areas">
+        {areas.map((area) => {
+          const counts = seatCounts([area])
+          return (
+            <div key={area.name}>
+              <h3>{area.name}</h3>
+              <p>
+                {counts.empty} of {counts.capacity} free
+              </p>
+              <div className="seat-map" style={{ '--columns': counts.capacity / 5 }} aria-hidden="true">
+                {area.seats.map((taken, index) => (
+                  <span key={index} className={taken ? 'taken' : 'available'} />
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 export default function Library() {
+  const demo = useDemo()
   const { rows, error, refresh } = useFeed('/api/library/transactions')
   const loans = activeLoans(rows)
   const due = loans
@@ -17,6 +61,7 @@ export default function Library() {
           Library logs <ArrowRight size={16} />
         </Link>
       </header>
+      {demo && <Seating areas={demo.seating} />}
       {error && (
         <div role="status" className="row-between">
           <p>{rows ? 'Showing the last available loans.' : 'Library records unavailable.'}</p>
