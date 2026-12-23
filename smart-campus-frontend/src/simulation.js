@@ -1,3 +1,5 @@
+import { createSeating, moveVisitor } from './libraryOccupancy.js'
+
 // All identities and events here are fictional. This module has no I/O.
 const names = [
   'Aarav Joshi',
@@ -185,6 +187,7 @@ export function createSimulation(now = Date.now()) {
     tick: 0,
     paused: false,
     nextClass: 61,
+    seating: createSeating(),
     active,
     history,
     radar,
@@ -197,7 +200,7 @@ export function createSimulation(now = Date.now()) {
 // One clock supplies every screen. Each tick represents one more scan and one quiz response.
 export function advance(state, now = Date.now()) {
   const tick = state.tick + 1
-  const next = { ...state, now, tick, quiz: quiz(tick) }
+  const next = { ...state, now, tick, quiz: quiz(tick), seating: moveVisitor(state.seating, tick) }
   if (state.active) {
     const student =
       students.find((s) => !state.radar.some((r) => r.student_id === s.student_id)) ||

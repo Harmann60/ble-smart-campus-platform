@@ -1,3 +1,4 @@
+import { seatCounts } from '../libraryOccupancy'
 import { useDemo } from '../demo'
 import { createElement, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -71,8 +72,16 @@ export default function Dashboard() {
   const connecting = sources.every((feed) => !feed.rows && !feed.error)
   const events = activityFeed(classes.rows, loans.rows, scans.rows, radar.rows)
   const retry = () => sources.forEach((feed) => feed.refresh())
+  const seats = demo && seatCounts(demo.seating)
   const services = [
-    ['book', 'Library', '/library', loans.rows && activeLoans(loans.rows).length + ' on loan'],
+    [
+      'book',
+      'Library',
+      '/library',
+      seats
+        ? `${seats.inside} inside · ${seats.empty} empty seats`
+        : loans.rows && activeLoans(loans.rows).length + ' on loan',
+    ],
     [
       'ble',
       'Attendance',

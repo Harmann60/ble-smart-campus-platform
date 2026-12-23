@@ -1,7 +1,6 @@
-# 🚀 Identa – AI-Driven Smart Campus Engagement Platform
+# Identa
 
-An IoT-enabled, SaaS-based Smart Campus Platform designed to intelligently manage attendance, canteen payments, library automation, and learning engagement analytics using BLE-based proximity validation and real-time backend processing. 
-
+Identa is a [campus demo](smart-campus-frontend/README.md) with simulated classroom attendance, quiz results, library activity and canteen payments. It runs in the browser without hardware or a server.
 
 ---
 
@@ -46,9 +45,9 @@ The platform follows a robust 5-layer architecture:
 - ESP32 (BLE + WiFi) 📡
 - BLE Beacon Mode & RSSI Proximity Detection
 
-**Frontend (Planned)**
-- React ⚛️
-- Web Dashboards
+**Frontend**
+- React and Vite
+- GSAP and Lenis
 
 **Deployment (Planned)**
 - Docker 🐳
@@ -69,6 +68,7 @@ The platform follows a robust 5-layer architecture:
 - Early risk detection for struggling students.
 
 ### 🏫 Library Module
+- Simulated occupancy and empty seats across two study areas.
 - Digital student verification.
 - Book issue/return logging.
 - Due-date management.

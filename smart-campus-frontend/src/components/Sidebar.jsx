@@ -125,7 +125,7 @@ export default function Sidebar() {
   useMotion(pathname)
 
   useEffect(() => {
-    document.title = title + ' · ESP32'
+    document.title = title + ' · Identa'
     const onKey = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
@@ -175,9 +175,9 @@ export default function Sidebar() {
   return (
     <div className={collapsed ? 'shell compact' : 'shell'}>
       <aside className="sidebar" data-lenis-prevent>
-        <Link className="brand" to="/dashboard" aria-label="ESP32 home">
+        <Link className="brand" to="/dashboard" aria-label="Identa home">
           <img src="/espressif.svg" alt="" />
-          <span>ESP32</span>
+          <span>Identa</span>
         </Link>
         {navigation}
       </aside>
@@ -201,7 +201,7 @@ export default function Sidebar() {
         <strong>{title}</strong>
         <Link className="mobile-brand" to="/dashboard">
           <img src="/espressif.svg" alt="" />
-          ESP32
+          Identa
         </Link>
         <DemoControls />
         <button className="search-btn" aria-label="Search pages" onClick={() => setPanel('search')}>
@@ -224,7 +224,7 @@ export default function Sidebar() {
         <Outlet />
       </main>
       {panel === 'nav' && (
-        <Dialog className="drawer" title="ESP32" onDismiss={close}>
+        <Dialog className="drawer" title="Identa" onDismiss={close}>
           {navigation}
         </Dialog>
       )}
